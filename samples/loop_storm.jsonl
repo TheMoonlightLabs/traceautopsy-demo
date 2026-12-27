@@ -1,0 +1,11 @@
+{"timestamp": "2026-12-27T01:00:01Z", "role": "user", "content": "Fetch user profile for user_id 9021"}
+{"timestamp": "2026-12-27T01:00:02Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:03Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
+{"timestamp": "2026-12-27T01:00:04Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:05Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
+{"timestamp": "2026-12-27T01:00:06Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:07Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
+{"timestamp": "2026-12-27T01:00:08Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:09Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
+{"timestamp": "2026-12-27T01:00:10Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:11Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
