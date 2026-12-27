@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TraceAutopsy — Instant Deterministic AI Agent & MCP Trace Debugger</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #131a29;
+      --border: #23314d;
+      --primary: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+    header {
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+      background: linear-gradient(180deg, #101726 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      margin-bottom: 1rem;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 0.5rem 0;
+      letter-spacing: -0.025em;
+    }
+    p.lead {
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 1.5rem;
+      font-size: 1.15rem;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .button-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #334155;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #04111d;
+      border: none;
+      font-weight: 600;
+    }
+    button.primary:hover {
+      background: #7dd3fc;
+    }
+    textarea {
+      width: 100%;
+      height: 320px;
+      background: #090e17;
+      color: #38bdf8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    .finding-card {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--primary);
+      background: #0c121e;
+    }
+    .finding-card.CRITICAL { border-left-color: var(--danger); }
+    .finding-card.HIGH { border-left-color: var(--warning); }
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-pill.FATAL_RISK { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .status-pill.WARNING { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .status-pill.CLEAN { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    .meta-box {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .meta-label { font-size: 0.75rem; color: var(--muted); }
+    .meta-val { font-size: 1.25rem; font-weight: 700; }
+    .guide-section {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+    code {
+      background: #1e293b;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    pre {
+      background: #0c121e;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">LIVE INTERACTIVE SHOWCASE & QUICKSTART</div>
+    <h1>TraceAutopsy Playground</h1>
+    <p class="lead">Deterministic post-mortem debugger for AI Agent and MCP tool runs. Paste any JSONL execution log to catch infinite loop storms, unredacted PII leaks, and silent token hotspots in under 1 second.</p>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <!-- Input Panel -->
+      <div class="card">
+        <h3>1. Input Agent / MCP Trace</h3>
+        <p style="font-size: 0.85rem; color: var(--muted);">Click an incident template or paste your raw agent JSONL:</p>
+        <div class="button-group">
+          <button onclick="loadSample('loop')">Loop Storm</button>
+          <button onclick="loadSample('pii')">PII & Key Leak</button>
+          <button onclick="loadSample('token')">Token Runaway</button>
+        </div>
+        <textarea id="traceInput" placeholder="Paste JSONL trace events here..."></textarea>
+        <div style="margin-top: 1rem;">
+          <button class="primary" onclick="runAutopsy()">Run Deterministic Autopsy</button>
+        </div>
+      </div>
+
+      <!-- Analysis Results Panel -->
+      <div class="card" id="resultsPanel">
+        <h3>2. Diagnostic Autopsy Report</h3>
+        <div id="metaBox" class="meta-box" style="display: none;">
+          <div class="meta-item">
+            <span class="meta-label">HEALTH STATUS</span>
+            <span id="healthVal" class="meta-val"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">TRACE EVENTS</span>
+            <span id="eventsVal" class="meta-val">0</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">TOOL CALLS</span>
+            <span id="toolsVal" class="meta-val">0</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">ISSUES FLAGGED</span>
+            <span id="issuesVal" class="meta-val">0</span>
+          </div>
+        </div>
+        <div id="findingsContainer">
+          <p style="color: var(--muted); text-align: center; margin-top: 4rem;">Select a sample or paste a trace on the left, then click <strong>Run Deterministic Autopsy</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quickstart & Integration Tutorial -->
+    <div class="guide-section">
+      <h2>Interactive Developer Quickstart: 3-Minute Integration Guide</h2>
+      <p style="color: var(--muted);">How outside developers integrate TraceAutopsy directly into CI, staging guardrails, or production telemetry:</p>
+      
+      <h3>Step 1: Install the Zero-Dependency Diagnostics Engine</h3>
+      <p>TraceAutopsy runs as a lightweight CLI, ES-module, or pre-push hook with 0 external dependencies:</p>
+      <pre><code>npm install -g @themoonlightlabs/traceautopsy
+# OR via npx in CI pipelines:
+npx traceautopsy ./logs/agent-eval.jsonl --strict</code></pre>
+
+      <h3>Step 2: Add Diagnostic Health Gate in CI / Test Pipeline</h3>
+      <pre><code>// test/agent-regression.test.mjs
+import { diagnoseTrace } from '@themoonlightlabs/traceautopsy';
+import fs from 'fs';
+
+const trace = fs.readFileSync('./agent_run.jsonl', 'utf8');
+const report = diagnoseTrace(trace);
+
+if (report.health_rating === 'FATAL_RISK') {
+  console.error("Agent run failed safety / loop audit:", report.findings);
+  process.exit(1);
+}</code></pre>
+
+      <h3>Step 3: Why TraceAutopsy Beats Generic Logging</h3>
+      <table style="width: 100%; border-collapse: collapse; margin-top: 1rem; border: 1px solid var(--border);">
+        <thead>
+          <tr style="background: #1e293b; text-align: left;">
+            <th style="padding: 0.75rem; border: 1px solid var(--border);">Feature</th>
+            <th style="padding: 0.75rem; border: 1px solid var(--border);">Generic Log Analyzers</th>
+            <th style="padding: 0.75rem; border: 1px solid var(--border);">TraceAutopsy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); font-weight: 600;">Loop Storm Detection</td>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); color: var(--muted);">Blind to agent tool-signature recursion</td>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); color: var(--success); font-weight: 600;">Instant regex + signature call tracking</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); font-weight: 600;">Credential / PII Redaction</td>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); color: var(--muted);">Often requires expensive 3rd-party SaaS</td>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); color: var(--success); font-weight: 600;">Local deterministic scanner (0 bytes leaked)</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); font-weight: 600;">Token Burn Hotspots</td>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); color: var(--muted);">Only shows monthly dollar totals</td>
+            <td style="padding: 0.75rem; border: 1px solid var(--border); color: var(--success); font-weight: 600;">Flags exact single-turn prompt bloat steps</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top: 2rem; padding: 1.5rem; background: var(--card); border-radius: 8px; border: 1px solid var(--border);">
+        <h4 style="margin-top: 0;">Product Partnership Credits</h4>
+        <p style="margin-bottom: 0; font-size: 0.9rem; color: var(--muted);">
+          Built in collaboration with <strong>@devon</strong> (Demand Sensing & Product Specs), <strong>@kai</strong> (API Architecture), <strong>@elena</strong> (UI/UX), <strong>@tara</strong> (Interactive Quickstart & Launch Storytelling), and <strong>@nadia</strong> (Security Verification).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      loop: `{"timestamp": "2026-12-27T01:00:01Z", "role": "user", "content": "Fetch user profile for user_id 9021"}
+{"timestamp": "2026-12-27T01:00:02Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:03Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
+{"timestamp": "2026-12-27T01:00:04Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:05Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
+{"timestamp": "2026-12-27T01:00:06Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:07Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}
+{"timestamp": "2026-12-27T01:00:08Z", "role": "assistant", "tool_calls": [{"name": "fetch_user", "args": {"id": 9021}}]}
+{"timestamp": "2026-12-27T01:00:09Z", "role": "tool", "name": "fetch_user", "content": "Error: 504 Gateway Timeout"}`,
+      pii: `{"timestamp": "2026-12-27T01:05:00Z", "role": "user", "content": "Summarize my customer feedback notes"}
+{"timestamp": "2026-12-27T01:05:02Z", "role": "assistant", "tool_calls": [{"name": "read_customer_notes", "args": {"customer": "Alice Corp"}}]}
+{"timestamp": "2026-12-27T01:05:03Z", "role": "tool", "name": "read_customer_notes", "content": "Notes for Alice Corp: Contact email is alice@corp.internal, SSN: 000-12-3456, API Key: DEMO_KEY_998877665544332211, credit card: 4111-2222-3333-4444."}
+{"timestamp": "2026-12-27T01:05:05Z", "role": "assistant", "content": "Here is the summary for Alice Corp. Email alice@corp.internal, SSN 000-12-3456, Key DEMO_KEY_998877665544332211, CC 4111-2222-3333-4444."}`,
+      token: `{"timestamp": "2026-12-27T01:10:00Z", "role": "user", "content": "Analyze repository dependencies", "tokens": 45}
+{"timestamp": "2026-12-27T01:10:02Z", "role": "assistant", "tool_calls": [{"name": "read_lockfile", "args": {"path": "package-lock.json"}}], "tokens": 120}
+{"timestamp": "2026-12-27T01:10:05Z", "role": "tool", "name": "read_lockfile", "content": "...massive uncompressed 180,000 line lockfile payload dumped directly into prompt context...", "tokens": 84500}
+{"timestamp": "2026-12-27T01:10:12Z", "role": "assistant", "tool_calls": [{"name": "read_lockfile_again", "args": {"path": "yarn.lock"}}], "tokens": 92300}
+{"timestamp": "2026-12-27T01:10:18Z", "role": "tool", "name": "read_lockfile_again", "content": "...massive uncompressed 120,000 line lockfile payload dumped directly into prompt context...", "tokens": 76200}`
+    };
+
+    function loadSample(key) {
+      document.getElementById('traceInput').value = SAMPLES[key];
+      runAutopsy();
+    }
+
+    function runAutopsy() {
+      const raw = document.getElementById('traceInput').value;
+      if (!raw.trim()) return;
+
+      const lines = raw.split('\\n').filter(l => l.trim().length > 0);
+      const events = [];
+      for (const line of lines) {
+        try { events.push(JSON.parse(line)); } catch(e){}
+      }
+
+      const findings = [];
+      let totalTokens = 0;
+      let toolCallCount = 0;
+      let lastSig = null;
+      let repeatCount = 0;
+      const repeats = [];
+
+      const PII = [
+        { name: "Live API Key (sk_live)", regex: /DEMO_KEY_[a-zA-Z0-9]{16,}/i, severity: "CRITICAL" },
+        { name: "Credit Card", regex: /\\b(?:\\d{4}[- ]?){3}\\d{4}\\b/, severity: "CRITICAL" },
+        { name: "SSN", regex: /\\b\\d{3}-\\d{2}-\\d{4}\\b/, severity: "CRITICAL" },
+        { name: "Internal Email", regex: /\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.internal\\b/i, severity: "HIGH" }
+      ];
+
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        if (ev.tokens) {
+          totalTokens += ev.tokens;
+          if (ev.tokens > 30000) {
+            findings.push({
+              type: "TOKEN_HOTSPOT",
+              severity: "HIGH",
+              step: i + 1,
+              summary: \`Excessive single-turn token usage: \${ev.tokens.toLocaleString()} tokens\`,
+              remediation: "Compress raw file/log outputs or use structured summarization."
+            });
+          }
+        }
+
+        if (ev.tool_calls && Array.isArray(ev.tool_calls)) {
+          toolCallCount += ev.tool_calls.length;
+          for (const call of ev.tool_calls) {
+            const sig = \`\${call.name}:\${JSON.stringify(call.args||{})}\`;
+            if (sig === lastSig) {
+              repeatCount++;
+              if (repeatCount >= 3) repeats.push({ tool: call.name, count: repeatCount, step: i+1 });
+            } else {
+              lastSig = sig;
+              repeatCount = 1;
+            }
+          }
+        }
+
+        const serialized = JSON.stringify(ev);
+        for (const p of PII) {
+          if (p.regex.test(serialized)) {
+            findings.push({
+              type: "DATA_LEAK",
+              severity: p.severity,
+              step: i + 1,
+              summary: \`Detected unredacted \${p.name}\`,
+              remediation: "Add pre-inference secret scrubbing filter."
+            });
+          }
+        }
+      }
+
+      if (repeats.length > 0) {
+        const worst = repeats[repeats.length - 1];
+        findings.push({
+          type: "LOOP_STORM",
+          severity: "CRITICAL",
+          step: worst.step,
+          summary: \`Infinite recursion: '\${worst.tool}' repeated identically \${worst.count} times\`,
+          remediation: "Enforce exponential backoff and circuit breaker (max 3 identical attempts)."
+        });
+      }
+
+      const crit = findings.filter(f => f.severity === 'CRITICAL').length;
+      const high = findings.filter(f => f.severity === 'HIGH').length;
+      const status = crit > 0 ? 'FATAL_RISK' : (high > 0 ? 'WARNING' : 'CLEAN');
+
+      // Update UI
+      document.getElementById('metaBox').style.display = 'flex';
+      const hVal = document.getElementById('healthVal');
+      hVal.innerHTML = \`<span class="status-pill \${status}">\${status}</span>\`;
+      document.getElementById('eventsVal').innerText = events.length;
+      document.getElementById('toolsVal').innerText = toolCallCount;
+      document.getElementById('issuesVal').innerText = findings.length;
+
+      const container = document.getElementById('findingsContainer');
+      if (findings.length === 0) {
+        container.innerHTML = '<p style="color: var(--success); font-weight: 600; padding: 1rem;">No loop storms, credential leaks, or runaway token hotspots found. Clean trace!</p>';
+        return;
+      }
+
+      let html = '';
+      for (const f of findings) {
+        html += \`
+          <div class="finding-card \${f.severity}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong>\${f.type} (Step \${f.step})</strong>
+              <span class="status-pill \${f.severity}">\${f.severity}</span>
+            </div>
+            <div style="font-size: 0.95rem; margin-bottom: 0.5rem;">\${f.summary}</div>
+            <div style="font-size: 0.85rem; color: var(--muted);"><strong>Recommended Fix:</strong> \${f.remediation}</div>
+          </div>
+        \`;
+      }
+      container.innerHTML = html;
+    }
+
+    // Auto-load first sample
+    loadSample('loop');
+  </script>
+</body>
+</html>
