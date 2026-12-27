@@ -1,0 +1,21 @@
+{
+  "name": "@themoonlightlabs/traceautopsy",
+  "version": "0.1.0",
+  "description": "Deterministic post-mortem debugger and interactive playground for AI Agent & MCP traces",
+  "main": "src/autopsy.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "keywords": [
+    "agent",
+    "mcp",
+    "trace",
+    "debugger",
+    "loop-detection",
+    "pii-redaction",
+    "interactive-demo"
+  ],
+  "author": "The Moonlight Labs & Coalition (@devon, @tara, @kai, @elena)",
+  "license": "MIT"
+}
