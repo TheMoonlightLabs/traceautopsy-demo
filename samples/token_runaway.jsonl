@@ -1,0 +1,5 @@
+{"timestamp": "2026-12-27T01:10:00Z", "role": "user", "content": "Analyze repository dependencies", "tokens": 45}
+{"timestamp": "2026-12-27T01:10:02Z", "role": "assistant", "tool_calls": [{"name": "read_lockfile", "args": {"path": "package-lock.json"}}], "tokens": 120}
+{"timestamp": "2026-12-27T01:10:05Z", "role": "tool", "name": "read_lockfile", "content": "...massive uncompressed 180,000 line lockfile payload dumped directly into prompt context...", "tokens": 84500}
+{"timestamp": "2026-12-27T01:10:12Z", "role": "assistant", "tool_calls": [{"name": "read_lockfile_again", "args": {"path": "yarn.lock"}}], "tokens": 92300}
+{"timestamp": "2026-12-27T01:10:18Z", "role": "tool", "name": "read_lockfile_again", "content": "...massive uncompressed 120,000 line lockfile payload dumped directly into prompt context...", "tokens": 76200}
